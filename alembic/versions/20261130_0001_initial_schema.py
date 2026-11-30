@@ -86,8 +86,8 @@ def upgrade() -> None:
         sa.Column("scheduled_date", sa.DateTime(timezone=True), nullable=True),
         sa.Column("price", sa.Numeric(10, 2), nullable=True),
         sa.Column("status", service_status, nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), nullable=True),
-        sa.Column("updated_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
         sa.ForeignKeyConstraint(["client_id"], ["users.id"]),
         sa.ForeignKeyConstraint(["professional_id"], ["users.id"]),
     )
@@ -103,7 +103,7 @@ def upgrade() -> None:
         sa.Column("is_reported", sa.Boolean(), nullable=False),
         sa.Column("is_removed", sa.Boolean(), nullable=False),
         sa.Column("removal_reason", sa.String(length=500), nullable=True),
-        sa.Column("created_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
         sa.ForeignKeyConstraint(["service_request_id"], ["service_requests.id"]),
         sa.ForeignKeyConstraint(["client_id"], ["users.id"]),
         sa.ForeignKeyConstraint(["professional_id"], ["users.id"]),
@@ -115,8 +115,8 @@ def upgrade() -> None:
         sa.Column("id", sa.String(length=36), primary_key=True),
         sa.Column("participants", sa.JSON(), nullable=False),
         sa.Column("service_request_id", sa.String(length=36), nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), nullable=True),
-        sa.Column("updated_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
         sa.ForeignKeyConstraint(["service_request_id"], ["service_requests.id"]),
         sa.UniqueConstraint("service_request_id", name="uq_chats_service_request_id"),
     )
@@ -129,7 +129,7 @@ def upgrade() -> None:
         sa.Column("content", sa.Text(), nullable=False),
         sa.Column("is_read", sa.Boolean(), nullable=False),
         sa.Column("read_at", sa.DateTime(timezone=True), nullable=True),
-        sa.Column("created_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
         sa.ForeignKeyConstraint(["chat_id"], ["chats.id"]),
     )
 
