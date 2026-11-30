@@ -62,12 +62,19 @@ def refresh_tokens(db: Session, refresh_token: str) -> dict:
     blacklist_token(refresh_token, expire_seconds=settings.REFRESH_TOKEN_EXPIRE_DAYS * 86400)
     return {"access_token": create_access_token(user.id), "refresh_token": create_refresh_token(user.id), "token_type": "bearer", "user": user}
 
-def logout_user(access_token: str) -> None:
-    payload = decode_token(access_token)
-    if payload.get("type") != "access":
+def logout_user(access_token: str, refresh_token: str | None = None) -> None:
+    access_payload = decode_token(access_token)
+    if access_payload.get("type") != "access":
         raise HTTPException(status_code=401, detail="Token inválido")
-    ttl = max(1, int(payload["exp"] - datetime.now(timezone.utc).timestamp()))
-    blacklist_token(access_token, expire_seconds=ttl)
+    access_ttl = max(1, int(access_payload["exp"] - datetime.now(timezone.utc).timestamp()))
+    blacklist_token(access_token, expire_seconds=access_ttl)
+
+    if refresh_token:
+        refresh_payload = decode_token(refresh_token)
+        if refresh_payload.get("type") != "refresh" or refresh_payload.get("sub") != access_payload.get("sub"):
+            raise HTTPException(status_code=401, detail="Refresh token inválido")
+        refresh_ttl = max(1, int(refresh_payload["exp"] - datetime.now(timezone.utc).timestamp()))
+        blacklist_token(refresh_token, expire_seconds=refresh_ttl)
 
 def _send_password_reset_email(user: User, token: str) -> None:
     if not all([settings.SMTP_HOST, settings.SMTP_USER, settings.SMTP_PASSWORD, settings.SMTP_FROM, settings.PASSWORD_RESET_URL]):
@@ -107,5 +114,6 @@ def reset_password(db: Session, token: str, new_password: str) -> None:
     if not user:
         raise HTTPException(status_code=401, detail="Token de recuperação inválido")
     user.hashed_password = hash_password(new_password)
-    db.commit()
+    # Revoke first: if Redis is unavailable in production, do not leave a reusable reset token.
     blacklist_token(token, expire_seconds=15 * 60)
+    db.commit()
