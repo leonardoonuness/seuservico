@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 from app.db.session import get_db
-from app.schemas.user import UserRegister, UserLogin, TokenResponse, RefreshRequest, ForgotPassword, ResetPassword, UserOut
+from app.schemas.user import UserRegister, UserLogin, TokenResponse, RefreshRequest, ForgotPassword, ResetPassword, UserOut, LogoutRequest
 from app.services import auth_service
 
 logger = logging.getLogger(__name__)
@@ -58,8 +58,14 @@ def refresh(data: RefreshRequest, db: Session = Depends(get_db)):
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
-def logout(credentials: HTTPAuthorizationCredentials = Depends(bearer)):
-    auth_service.logout_user(credentials.credentials)
+def logout(
+    data: LogoutRequest | None = None,
+    credentials: HTTPAuthorizationCredentials = Depends(bearer),
+):
+    auth_service.logout_user(
+        credentials.credentials,
+        data.refresh_token if data else None,
+    )
 
 
 @router.post("/forgot-password")

@@ -54,11 +54,16 @@ seuservico/
 ```bash
 cp .env.example .env
 # Edite .env com suas configurações
-docker-compose up --build
+docker compose up --build -d
 ```
 
+A API executa `alembic upgrade head` antes de iniciar. PostgreSQL e Redis só ficam acessíveis pela rede interna do Compose.  
 API disponível em: `http://localhost:8000`  
 Docs interativos: `http://localhost:8000/docs`
+
+**Importante:** antes de iniciar, substitua no `.env` a chave secreta e a senha do PostgreSQL. Não reutilize os valores de exemplo em produção.
+
+A migração inicial cria as tabelas em um banco vazio. Se você já possui um banco com tabelas criadas pela versão antiga, faça backup e confira o schema antes de executar a migração; não aplique a revisão inicial diretamente sobre dados existentes sem um procedimento de baseline validado.
 
 ### 3. Sem Docker
 
@@ -194,4 +199,12 @@ pytest tests/ -v
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Expiração do access token (padrão: 30) |
 | `REFRESH_TOKEN_EXPIRE_DAYS` | Expiração do refresh token (padrão: 7) |
 | `UPLOAD_DIR` | Diretório de uploads (padrão: `uploads`) |
-| `SMTP_*` | Configurações de e-mail (opcional) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Envio do e-mail de recuperação de senha |
+| `PASSWORD_RESET_URL` | URL do frontend que recebe o token de recuperação |
+| `ALLOWED_ORIGINS` | Origens CORS separadas por vírgula |
+
+Em produção, configure `APP_ENV=production`, uma `SECRET_KEY` aleatória com pelo menos 32 caracteres, PostgreSQL e Redis acessíveis, SMTP completo, `PASSWORD_RESET_URL` pública e `ALLOWED_ORIGINS` com os domínios reais do frontend.
+
+O endpoint de logout aceita opcionalmente `refresh_token` no corpo da requisição. O aplicativo Flutter deve enviá-lo para revogar também o refresh token; sem ele, somente o access token atual é revogado.
+
+O Redis é obrigatório em produção: se estiver indisponível, a API falha ao iniciar ou retorna erro ao verificar revogações, em vez de aceitar tokens que deveriam estar revogados.
