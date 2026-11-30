@@ -32,8 +32,10 @@ class Settings(BaseSettings):
         if self.APP_ENV.lower() in {"production", "prod"}:
             if len(self.SECRET_KEY) < 32 or self.SECRET_KEY.startswith("dev-only"):
                 raise ValueError("Configure SECRET_KEY forte e exclusiva para produção.")
-            if not self.SMTP_HOST or not self.SMTP_FROM:
-                raise ValueError("SMTP_HOST e SMTP_FROM são obrigatórios em produção.")
+            if not all([self.SMTP_HOST, self.SMTP_USER, self.SMTP_PASSWORD, self.SMTP_FROM]):
+                raise ValueError("SMTP_HOST, SMTP_USER, SMTP_PASSWORD e SMTP_FROM são obrigatórios em produção.")
+            if "localhost" in self.PASSWORD_RESET_URL:
+                raise ValueError("PASSWORD_RESET_URL deve apontar para o frontend público em produção.")
             if "localhost" in self.DATABASE_URL or "localhost" in self.REDIS_URL:
                 raise ValueError("DATABASE_URL e REDIS_URL devem apontar para serviços de produção.")
         return self
