@@ -63,6 +63,8 @@ Docs interativos: `http://localhost:8000/docs`
 
 **Importante:** antes de iniciar, substitua no `.env` a chave secreta e a senha do PostgreSQL. Não reutilize os valores de exemplo em produção.
 
+A migração inicial cria as tabelas em um banco vazio. Se você já possui um banco com tabelas criadas pela versão antiga, faça backup e confira o schema antes de executar a migração; não aplique a revisão inicial diretamente sobre dados existentes sem um procedimento de baseline validado.
+
 ### 3. Sem Docker
 
 ```bash
